@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14251f">
+<meta name="description" content="Marriage savings and expense tracker through March 2029">
+<link rel="manifest" href="manifest.json">
+<title>Our March 2029 Plan</title>
+<style>
+:root{--bg:#f4f5f1;--card:#fff;--ink:#17231e;--muted:#68766f;--line:#e5e9e4;--green:#245b45;--mint:#e7f1eb;--gold:#b78b3d;--red:#b64e45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#14251f;color:white;padding:25px 18px 22px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#b7c9bf;font-weight:700}
+h1{font-size:25px;margin:7px 0 3px}header p{margin:0;color:#c8d4cd;font-size:13px}
+main{padding:18px 0 95px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+.tabs button{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;color:var(--muted);font-weight:650;white-space:nowrap}
+.tabs button.active{background:var(--green);border-color:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #1a2a2010}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:21px;margin-top:5px;letter-spacing:-.4px}
+.section-title{font-size:17px;margin:19px 2px 10px}
+.progress{height:9px;background:#edf0ec;border-radius:20px;overflow:hidden;margin:10px 0 6px}.progress span{display:block;height:100%;background:var(--green);border-radius:20px;width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:var(--mint);color:var(--green);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit}
+button.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 16px;font:700 14px system-ui;cursor:pointer}
+button.secondary{background:#eef2ee;color:var(--green);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:650 13px system-ui;cursor:pointer}
+button.danger{background:#fff0ee;color:var(--red);border:1px solid #f1d6d2;border-radius:9px;padding:7px 10px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.full{grid-column:1/-1}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}.tx strong{display:block}.tx small{color:var(--muted)}
+.amount.plus{color:var(--green);font-weight:750}.amount.minus{color:var(--red);font-weight:750}
+.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:12px}.kv:last-child{border:0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Personal finance tracker</div><h1>Our March 2029 Plan</h1><p>Marriage savings · expenses · progress</p></div></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="active" data-tab="dashboard">Dashboard</button>
+<button data-tab="transactions">Transactions</button>
+<button data-tab="plan">My plan</button>
+</nav>
+<section id="dashboard">
+<div class="grid">
+ <div class="card metric"><small>Marriage target</small><strong id="targetMetric">EGP 200,000</strong></div>
+ <div class="card metric"><small>Actual marriage balance</small><strong id="balanceMetric">EGP 0</strong></div>
+ <div class="card metric"><small>Wedding expenses</small><strong id="spentMetric">EGP 0</strong></div>
+ <div class="card metric"><small>Emergency savings</small><strong id="emergencyMetric">EGP 0</strong></div>
+</div>
+<div class="card">
+ <div class="row"><strong>Marriage fund progress</strong><span class="pill" id="percent">0%</span></div>
+ <div class="progress"><span id="progressBar"></span></div>
+ <div class="row muted"><small id="balanceCaption">EGP 0 saved</small><small id="remainingCaption">EGP 200,000 to go</small></div>
+</div>
+<h2 class="section-title">Plan snapshot</h2>
+<div class="card" id="snapshot"></div>
+<h2 class="section-title">Recent activity</h2>
+<div class="card" id="recent"><p class="note">No transactions yet. Add your first transaction to start tracking.</p></div>
+</section>
+
+<section id="transactions" class="hidden">
+<h2 class="section-title">Add a transaction</h2>
+<div class="card">
+ <form id="txForm">
+  <div class="formgrid">
+   <div><label for="txDate">Date</label><input id="txDate" type="date" required></div>
+   <div><label for="txType">Category</label><select id="txType"><option value="marriage">Marriage savings (+)</option><option value="emergency">Emergency savings (+)</option><option value="investment">Investment (+)</option><option value="expense">Wedding expense (−)</option><option value="other">Other expense (−)</option></select></div>
+   <div class="full"><label for="txDesc">Description</label><input id="txDesc" placeholder="e.g. Monthly marriage saving" required></div>
+   <div class="full"><label for="txAmount">Amount (EGP)</label><input id="txAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+  </div>
+  <button class="primary" style="width:100%;margin-top:14px" type="submit">Save transaction</button>
+ </form>
+</div>
+<div class="row"><h2 class="section-title">All transactions</h2><button class="secondary" id="exportBtn">Export CSV</button></div>
+<div class="card" id="allTransactions"><p class="note">Your saved transactions will appear here.</p></div>
+</section>
+
+<section id="plan" class="hidden">
+<h2 class="section-title">Your financial assumptions</h2>
+<div class="card">
+ <div class="formgrid">
+  <div><label for="targetInput">Marriage target (EGP)</label><input id="targetInput" type="number" min="0"></div>
+  <div><label for="rateInput">USD / EGP rate</label><input id="rateInput" type="number" min="0" step=".01"></div>
+  <div><label for="salaryInput">Monthly EGP salary portion</label><input id="salaryInput" type="number" min="0" step=".01"></div>
+  <div><label for="houseInput">Household expenses / month</label><input id="houseInput" type="number" min="0"></div>
+  <div><label for="instInput">Instalment / month</label><input id="instInput" type="number" min="0"></div>
+  <div><label for="circleInput">Money-circle contribution / month</label><input id="circleInput" type="number" min="0"></div>
+  <div><label for="personalInput">Personal + transport / month</label><input id="personalInput" type="number" min="0"></div>
+  <div><label for="installmentEnd">Last instalment month</label><input id="installmentEnd" type="month"></div>
+ </div>
+ <button class="primary" id="savePlan" style="width:100%;margin-top:14px">Save plan settings</button>
+ <p class="note">These settings are stored on this device. Change them whenever your income, costs or target changes.</p>
+</div>
+<h2 class="section-title">March 2029 projection</h2>
+<div class="card" id="projection"></div>
+<h2 class="section-title">Money-circle payouts</h2>
+<div class="card">
+ <div class="kv"><span>First payout · jewellery</span><strong>EGP 20,000</strong></div>
+ <div class="kv"><span>Second payout · jewellery</span><strong>EGP 10,000</strong></div>
+ <div class="kv"><span>Final payout</span><strong>EGP 20,000</strong></div>
+ <p class="note">Total payouts: EGP 50,000. The circle is expected to finish in month 10. Add each payout as a marriage-savings transaction when received, and record jewellery purchases as wedding expenses.</p>
+</div>
+<div class="card">
+ <strong>Back up your data</strong>
+ <p class="note">Your entries are saved in this browser on this phone. Export CSV regularly to keep a separate copy. Clearing Chrome site data may erase locally saved entries.</p>
+ <button class="secondary" id="backupBtn">Export my data (JSON)</button>
+</div>
+</section>
+</main>
+<footer>Saved on this device · March 2029 wedding goal</footer>
+<script>
+const defaults={
+ target:200000, rate:54.37, salary:18760.65, household:5000, instalment:6000,
+ circle:5000, personal:2500, instalmentEnd:"2028-05",
+ plannedMarriage:231769.50, plannedEmergency:19029.50, plannedTotal:250799,
+ emergencyUsd:350, marriageUsd:2350
+};
+let settings={...defaults}, transactions=[];
+const money=n=>"EGP "+Number(n||0).toLocaleString("en-EG",{minimumFractionDigits:0,maximumFractionDigits:2});
+const $=id=>document.getElementById(id);
+function load(){
+ try{settings={...defaults,...JSON.parse(localStorage.getItem("marriageSettings")||"{}")};transactions=JSON.parse(localStorage.getItem("marriageTransactions")||"[]")}catch(e){}
+ $("txDate").value=new Date().toISOString().slice(0,10);
+ $("targetInput").value=settings.target;$("rateInput").value=settings.rate;$("salaryInput").value=settings.salary;
+ $("houseInput").value=settings.household;$("instInput").value=settings.instalment;$("circleInput").value=settings.circle;
+ $("personalInput").value=settings.personal;$("installmentEnd").value=settings.instalmentEnd;
+ render();
+}
+function persist(){localStorage.setItem("marriageSettings",JSON.stringify(settings));localStorage.setItem("marriageTransactions",JSON.stringify(transactions))}
+function signed(t){return ["marriage","emergency","investment"].includes(t.type)?1:-1}
+function total(type){return transactions.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function render(){
+ const marriage=total("marriage")-total("expense"), emergency=total("emergency"), spent=total("expense");
+ const pct=settings.target>0?Math.max(0,Math.min(100,marriage/settings.target*100)):0;
+ $("targetMetric").textContent=money(settings.target);$("balanceMetric").textContent=money(marriage);
+ $("spentMetric").textContent=money(spent);$("emergencyMetric").textContent=money(emergency);
+ $("percent").textContent=pct.toFixed(1)+"%";$("progressBar").style.width=pct+"%";
+ $("balanceCaption").textContent=money(marriage)+" net marriage fund";
+ $("remainingCaption").textContent=money(Math.max(0,settings.target-marriage))+" remaining";
+ $("snapshot").innerHTML=`<div class="kv"><span>Monthly EGP salary portion</span><strong>${money(settings.salary)}</strong></div>
+ <div class="kv"><span>Household + instalment + circle + personal</span><strong>${money(settings.household+settings.instalment+settings.circle+settings.personal)}</strong></div>
+ <div class="kv"><span>Monthly EGP remainder before USD allocations</span><strong>${money(settings.salary-settings.household-settings.instalment-settings.circle-settings.personal)}</strong></div>
+ <div class="kv"><span>Expected wedding date</span><strong>March 2029</strong></div>`;
+ $("projection").innerHTML=`<div class="kv"><span>Projected marriage fund</span><strong>${money(settings.plannedMarriage)}</strong></div>
+ <div class="kv"><span>Target</span><strong>${money(settings.target)}</strong></div>
+ <div class="kv"><span>Projected surplus over target</span><strong>${money(settings.plannedMarriage-settings.target)}</strong></div>
+ <div class="kv"><span>Separate emergency savings</span><strong>${money(settings.plannedEmergency)}</strong></div>
+ <p class="note">Baseline projection from the finalized plan: instalments of EGP 6,000 run Dec 2026–May 2028 (18 months). Redirecting that payment for Jun 2028–Feb 2029 adds EGP 54,000. The projected marriage fund includes EGP 50,000 in money-circle payouts and USD-based savings converted at the plan rate of 54.37. Investment contributions are set to EGP 0 in this baseline. This is a plan estimate, not your live balance.</p>`;
+ const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ const renderTx=t=>`<div class="tx"><div><strong>${escapeHtml(t.desc)}</strong><small>${t.date} · ${label(t.type)}</small></div><div style="text-align:right"><div class="amount ${signed(t)>0?"plus":"minus"}">${signed(t)>0?"+":"−"}${money(t.amount)}</div><button class="danger" onclick="removeTx('${t.id}')">Delete</button></div></div>`;
+ $("recent").innerHTML=sorted.length?sorted.slice(0,4).map(renderTx).join(""):'<p class="note">No transactions yet. Add your first transaction to start tracking.</p>';
+ $("allTransactions").innerHTML=sorted.length?sorted.map(renderTx).join(""):'<p class="note">Your saved transactions will appear here.</p>';
+}
+function label(t){return ({marriage:"Marriage savings",emergency:"Emergency savings",investment:"Investment",expense:"Wedding expense",other:"Other expense"})[t]||t}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.removeTx=id=>{if(confirm("Delete this transaction?")){transactions=transactions.filter(t=>t.id!==id);persist();render()}};
+$("txForm").addEventListener("submit",e=>{e.preventDefault();transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:$("txDate").value,type:$("txType").value,desc:$("txDesc").value.trim(),amount:Number($("txAmount").value)});persist();$("txDesc").value="";$("txAmount").value="";render();});
+$("savePlan").onclick=()=>{settings={...settings,target:Number($("targetInput").value),rate:Number($("rateInput").value),salary:Number($("salaryInput").value),household:Number($("houseInput").value),instalment:Number($("instInput").value),circle:Number($("circleInput").value),personal:Number($("personalInput").value),instalmentEnd:$("installmentEnd").value};persist();render();alert("Plan settings saved on this device.")};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));["dashboard","transactions","plan"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));});
+function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("exportBtn").onclick=()=>{const rows=[["Date","Category","Description","Amount EGP"],...transactions.map(t=>[t.date,label(t.type),t.desc,t.amount])];download("marriage-transactions.csv",rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n"),"text/csv")};
+$("backupBtn").onclick=()=>download("marriage-tracker-backup.json",JSON.stringify({settings,transactions},null,2),"application/json");
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+load();
+</script>
+</body></html>
